@@ -18,14 +18,18 @@ function textToHtml(text) {
  * as a printable HTML letter for letterhead PDF composition.
  * @param {object} o - offer fields (job_title, department, ..., additional_terms)
  * @param {{companyName: string, candidateName: string}} party
+ * @param {{salaryLabel?: string}} [options] - Quick Offer quotes a gross figure;
+ *   onboarding offers keep "Basic salary" because that amount becomes the
+ *   employee's basic salary in payroll.
  */
-export function buildOfferLetterHtml(o, party) {
+export function buildOfferLetterHtml(o, party, { salaryLabel = 'Basic salary' } = {}) {
   const company = party?.companyName || '';
   const candidateName = party?.candidateName || '';
   const rows = [
     ['Position', o.job_title], ['Department', o.department], ['Work location', o.work_location],
     ['Employment type', o.employment_type], ['Reporting manager', o.reporting_manager],
-    ['Joining date', fmt(o.joining_date)], ['Basic salary', o.basic_salary],
+    ['Joining date', fmt(o.joining_date)], [salaryLabel, o.basic_salary],
+    ['Fixed Bonus', o.fixed_bonus],
     ['Commission structure', o.commission_structure], ['Probation period', o.probation_period],
     ['Working hours', o.working_hours], ['Leave policy', o.leave_policy], ['Benefits', o.benefits],
     ['Visa responsibility', o.visa_responsibility], ['Medical insurance', o.medical_insurance],

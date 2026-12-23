@@ -16,7 +16,7 @@ const OFFER_FIELDS = [
   ['job_title', 'quick_offer.f_job_title', 'text', true], ['department', 'quick_offer.f_department', 'text'],
   ['work_location', 'quick_offer.f_work_location', 'text'], ['employment_type', 'quick_offer.f_employment_type', 'select'],
   ['reporting_manager', 'quick_offer.f_reporting_manager', 'text'], ['joining_date', 'quick_offer.f_joining_date', 'date'],
-  ['basic_salary', 'quick_offer.f_basic_salary', 'number'], ['commission_structure', 'quick_offer.f_commission', 'text'],
+  ['basic_salary', 'quick_offer.f_gross_salary', 'number'], ['commission_structure', 'quick_offer.f_commission', 'text'],
   ['probation_period', 'quick_offer.f_probation', 'text'], ['working_hours', 'quick_offer.f_working_hours', 'text'],
   ['leave_policy', 'quick_offer.f_leave_policy', 'text'], ['benefits', 'quick_offer.f_benefits', 'text'],
   ['visa_responsibility', 'quick_offer.f_visa', 'text'], ['medical_insurance', 'quick_offer.f_medical', 'text'],
@@ -32,6 +32,7 @@ export default function QuickOffer() {
   const [candidateName, setCandidateName] = useState('');
   const [candidateEmail, setCandidateEmail] = useState('');
   const [offer, setOffer] = useState(EMPTY_OFFER);
+  const [hasBonus, setHasBonus] = useState(false);
   const [sendOpen, setSendOpen] = useState(false);
 
   useEffect(() => {
@@ -43,12 +44,17 @@ export default function QuickOffer() {
 
   const applyPreset = (preset) => {
     const { key, label, ...fields } = preset;
-    setOffer({ employment_type: 'Full-time', ...fields });
+    // Presets say nothing about a bonus, so keep one HR has already entered.
+    setOffer((f) => ({ employment_type: 'Full-time', ...fields, fixed_bonus: f.fixed_bonus }));
   };
-  const reset = () => { setOffer(EMPTY_OFFER); setCandidateName(''); setCandidateEmail(''); };
+  const toggleBonus = (on) => {
+    setHasBonus(on);
+    if (!on) setOffer((f) => ({ ...f, fixed_bonus: '' }));
+  };
+  const reset = () => { setOffer(EMPTY_OFFER); setHasBonus(false); setCandidateName(''); setCandidateEmail(''); };
 
   const html = useMemo(
-    () => buildOfferLetterHtml(offer, { companyName: company?.name || '', candidateName }),
+    () => buildOfferLetterHtml(offer, { companyName: company?.name || '', candidateName }, { salaryLabel: 'Gross Salary' }),
     [offer, company, candidateName]
   );
 
@@ -56,6 +62,7 @@ export default function QuickOffer() {
     if (!companyId) { toast.error(t('quick_offer.select_company_first')); return; }
     if (!candidateName.trim()) { toast.error(t('quick_offer.candidate_name_required')); return; }
     if (!offer.job_title) { toast.error(t('quick_offer.job_title_required')); return; }
+    if (hasBonus && !(Number(offer.fixed_bonus) > 0)) { toast.error(t('quick_offer.fixed_bonus_required')); return; }
     setSendOpen(true);
   };
 
@@ -106,6 +113,20 @@ export default function QuickOffer() {
                 )}
               </div>
             ))}
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 items-center">
+            <label className="flex items-center gap-2 text-sm text-surface-700 cursor-pointer">
+              <input type="checkbox" checked={hasBonus} onChange={(e) => toggleBonus(e.target.checked)} />
+              {t('quick_offer.add_fixed_bonus')}
+            </label>
+            {hasBonus && (
+              <div>
+                <label htmlFor="fixed-bonus" className="text-xs font-semibold text-surface-700">{t('quick_offer.f_fixed_bonus')}<span className="text-red-500"> *</span></label>
+                <input id="fixed-bonus" type="number" min="0" value={offer.fixed_bonus || ''} onChange={(e) => setOffer((f) => ({ ...f, fixed_bonus: e.target.value }))}
+                  className="w-full text-sm bg-white border border-surface-200 rounded-lg px-3 py-2 mt-1" />
+              </div>
+            )}
           </div>
 
           <div>

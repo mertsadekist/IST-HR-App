@@ -1058,7 +1058,7 @@ const articles = [
       },
       {
         "title": "Fill the details",
-        "detail": "Candidate name and email, job title, department, location, employment type, manager, joining date, basic salary, commission, probation, working hours, leave, benefits, visa, insurance, notice period and offer expiry."
+        "detail": "Candidate name and email, job title, department, location, employment type, manager, joining date, gross salary, commission, probation, working hours, leave, benefits, visa, insurance, notice period and offer expiry. Tick “Add a Fixed Bonus” to enter a bonus amount and show it in the letter."
       },
       {
         "title": "Send or Download",
